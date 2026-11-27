@@ -1349,8 +1349,9 @@ export type RespuestaSalas = { salas: ResumenSala[] }; // de la más reciente a 
 export type CuerpoUnirse = { codigo: string };
 export type RespuestaUnirse = { idSala: string };
 
-// POST /vivo/salas/:id/ordenes. `version` es la que veía el docente: si la sala ya cambió,
-// 409 y la orden no se aplica.
+// POST /vivo/salas/:id/ordenes. `version` es la de la última foto que vio el docente: si desde
+// entonces se aplicó otra orden, 409 y esta no se aplica (un doble clic no hace dos veces lo
+// mismo). Solo las órdenes suben la versión; lo que cambia solo (el cierre por tiempo) no.
 export type OrdenDocente =
   | { tipo: "empezar" }
   | { tipo: "pausar" }
