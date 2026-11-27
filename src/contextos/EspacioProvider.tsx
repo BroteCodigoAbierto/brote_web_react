@@ -10,6 +10,7 @@ const CONFIG_DEFECTO: ConfiguracionInstancia = {
   modoInstancia: "comunidad",
   nombreInstancia: "Brote",
   slugOrganizacionFija: null,
+  aulaEnVivo: false, // F17: hasta que la API diga lo contrario, nada de en vivo
 };
 
 type PropsEspacioProvider = { children: ReactNode };
