@@ -1411,6 +1411,8 @@ type BaseVista = {
     totalPasos: number;
     totalPreguntas: number;
     configuracion: ConfiguracionSala;
+    // en pausa, desde cuándo: los relojes se quedan en terminaEn − pausadaEn
+    pausadaEn: number | null;
   };
 };
 
@@ -1451,8 +1453,7 @@ export type VistaDocente = BaseVista & {
     indice: number;
     fase: FasePaso | null;
     abiertoEn: number | null;
-    terminaEn: number | null; // con la pausa ya descontada
-    pausadaEn: number | null;
+    terminaEn: number | null; // en pausa, el reloj queda en terminaEn − sala.pausadaEn
     volteada: boolean;
     mostrarRespuestas: boolean;
   } | null; // null en espera y a ritmo propio
@@ -1474,7 +1475,7 @@ export type PasoParticipante =
       actividadOfuscada: string;
       fase: FasePaso | null; // ritmo del docente; a ritmo propio, "abierta" o "cerrada"
       abiertoEn: number | null;
-      terminaEn: number | null; // ya con su tiempo extra y la pausa
+      terminaEn: number | null; // ya con su tiempo extra; en pausa, ver sala.pausadaEn
       volteada: boolean;
       miRespuesta: { respuesta: RespuestaActividad; resultado: ResultadoRespuesta } | null;
     };
