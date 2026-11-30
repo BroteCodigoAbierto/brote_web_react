@@ -1,0 +1,53 @@
+/* como el Aviso `info` (y `calido` sin conexión) */
+.estado {
+  display: flex;
+  align-items: center;
+  gap: var(--espacio-4);
+  padding: var(--espacio-4) var(--espacio-5);
+  border-radius: var(--radio-medio);
+  font: var(--texto-cuerpo-chico);
+  font-weight: 500;
+  animation: aparecer var(--duracion-media) var(--curva);
+}
+
+.icono {
+  width: 1.25rem;
+  height: 1.25rem;
+  flex-shrink: 0;
+}
+
+.info {
+  background: var(--color-primario-suave);
+  color: var(--color-texto);
+}
+
+.info .icono {
+  color: var(--color-primario);
+}
+
+.calido {
+  background: var(--color-acento-suave);
+  color: var(--color-texto);
+}
+
+.calido .icono {
+  color: var(--color-acento);
+}
+
+/* no dice si acertó: nunca en brote */
+.guardada,
+.guardada .icono {
+  color: var(--color-texto-suave);
+}
+
+.reconectando .icono {
+  animation: girar var(--duracion-lenta) linear infinite;
+  animation-duration: 1.2s;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .estado,
+  .reconectando .icono {
+    animation: none;
+  }
+}

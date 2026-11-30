@@ -1,0 +1,184 @@
+.vacia {
+  color: var(--color-texto-suave);
+  font: var(--texto-cuerpo-chico);
+}
+
+.lista {
+  display: flex;
+  flex-direction: column;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.fila {
+  display: flex;
+  align-items: center;
+  gap: var(--espacio-4);
+  min-height: 3.5rem;
+  padding: var(--espacio-3) 0;
+  border-bottom: 1px solid var(--color-borde);
+}
+
+.fila:last-child {
+  border-bottom: none;
+}
+
+.datos {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: var(--espacio-2);
+  min-width: 0;
+}
+
+/* el nombre lo escribe cualquiera: como texto y partido si es largo */
+.nombre {
+  font: var(--texto-cuerpo);
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+
+.estado {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--espacio-2) var(--espacio-4);
+  color: var(--color-texto-suave);
+  font: var(--texto-nota);
+}
+
+/* el color no es la única pista: al lado dice "Conectado" o "Desconectado" */
+.punto {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--color-texto-tenue);
+}
+
+.conectado {
+  background: var(--color-brote);
+}
+
+.marca {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--espacio-2);
+}
+
+.marca svg {
+  width: 0.875rem;
+  height: 0.875rem;
+}
+
+.contesto {
+  color: var(--color-brote-fuerte);
+}
+
+.acciones {
+  position: relative;
+}
+
+.botonMenu {
+  display: grid;
+  place-items: center;
+  width: var(--area-tactil);
+  height: var(--area-tactil);
+  padding: 0;
+  border: 1px solid transparent;
+  border-radius: var(--radio-pildora);
+  background: transparent;
+  color: var(--color-texto-suave);
+  cursor: pointer;
+}
+
+.botonMenu:hover:not(:disabled),
+.botonMenu[aria-expanded="true"] {
+  background: var(--color-primario-suave);
+  color: var(--color-primario);
+}
+
+.botonMenu svg {
+  width: 1.25rem;
+  height: 1.25rem;
+}
+
+.menu {
+  position: absolute;
+  top: calc(100% + var(--espacio-2));
+  right: 0;
+  z-index: 20;
+  display: flex;
+  flex-direction: column;
+  min-width: 15rem;
+  padding: var(--espacio-3);
+  border-radius: var(--radio-medio);
+}
+
+.opcion {
+  display: flex;
+  align-items: center;
+  gap: var(--espacio-4);
+  min-height: var(--area-tactil);
+  padding: 0 var(--espacio-4);
+  border: none;
+  border-radius: var(--radio-chico);
+  background: transparent;
+  font: var(--texto-cuerpo-chico);
+  font-weight: 600;
+  text-align: left;
+  cursor: pointer;
+}
+
+.opcion:hover:not(:disabled) {
+  background: var(--color-primario-suave);
+}
+
+.opcion svg,
+.etiquetaGrupo svg {
+  width: 1.125rem;
+  height: 1.125rem;
+  flex-shrink: 0;
+}
+
+.peligro {
+  color: var(--color-error);
+}
+
+.tiempoExtra {
+  display: flex;
+  flex-direction: column;
+  gap: var(--espacio-3);
+  padding: var(--espacio-3) var(--espacio-4);
+}
+
+.etiquetaGrupo {
+  display: flex;
+  align-items: center;
+  gap: var(--espacio-4);
+  font: var(--texto-cuerpo-chico);
+  font-weight: 600;
+}
+
+.porcentajes {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--espacio-2);
+}
+
+.porcentaje {
+  min-height: var(--area-tactil);
+  padding: 0 var(--espacio-4);
+  border: 1px solid var(--color-borde);
+  border-radius: var(--radio-pildora);
+  background: var(--color-vidrio-suave);
+  font: var(--texto-nota);
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.elegido {
+  border-color: var(--color-primario);
+  background: var(--color-primario-suave);
+  color: var(--color-primario);
+}

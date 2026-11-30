@@ -1,0 +1,94 @@
+.paso {
+  display: flex;
+  flex-direction: column;
+  gap: var(--espacio-5);
+  min-width: 0;
+}
+
+.numero {
+  color: var(--color-texto-suave);
+  font: var(--texto-seccion);
+  letter-spacing: var(--espaciado-seccion);
+  text-transform: uppercase;
+}
+
+.consigna {
+  margin: 0;
+  font: var(--texto-titulo2);
+  letter-spacing: var(--espaciado-titulo2);
+  overflow-wrap: anywhere;
+  white-space: pre-wrap;
+}
+
+.texto {
+  font: var(--texto-cuerpo);
+  overflow-wrap: anywhere;
+}
+
+.puntos {
+  display: flex;
+  flex-direction: column;
+  gap: var(--espacio-2);
+  margin: 0;
+  padding-left: var(--espacio-6);
+}
+
+.opciones {
+  display: flex;
+  flex-direction: column;
+  gap: var(--espacio-3);
+}
+
+.imagen {
+  max-width: 32rem;
+}
+
+.tarjeta {
+  max-width: 36rem;
+}
+
+/* el proyector, a varios metros */
+.proyector {
+  gap: var(--espacio-7);
+}
+
+.proyector .numero {
+  font-size: 1.25rem;
+  line-height: 1.75rem;
+}
+
+.proyector .consigna {
+  font: var(--texto-proyector2);
+  letter-spacing: var(--espaciado-proyector2);
+}
+
+.proyector .texto,
+.proyector .opciones,
+.proyector .opciones button,
+.proyector .opciones button * {
+  font: var(--texto-proyector-cuerpo);
+  letter-spacing: var(--espaciado-proyector-cuerpo);
+}
+
+/* el código de la teoría, a 24 px */
+.proyector .codigo pre,
+.proyector .codigo code {
+  font-size: 1.5rem;
+  line-height: 2.125rem;
+}
+
+.proyector .imagen {
+  max-width: 48rem;
+}
+
+.proyector .tarjeta {
+  max-width: 60rem;
+  width: 100%;
+  margin: 0 auto;
+  font-size: 2rem;
+}
+
+.proyector.diapositiva {
+  flex: 1;
+  min-height: 0;
+}

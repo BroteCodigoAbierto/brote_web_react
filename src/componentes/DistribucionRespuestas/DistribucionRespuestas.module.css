@@ -1,0 +1,183 @@
+.distribucion {
+  display: flex;
+  flex-direction: column;
+  gap: var(--espacio-5);
+}
+
+.conteo {
+  display: flex;
+  align-items: center;
+  gap: var(--espacio-3);
+  color: var(--color-texto-suave);
+  font: var(--texto-cuerpo-chico);
+  font-weight: 600;
+}
+
+.iconoConteo {
+  width: 1.125rem;
+  height: 1.125rem;
+}
+
+.barras {
+  display: flex;
+  flex-direction: column;
+  gap: var(--espacio-4);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.fila {
+  display: flex;
+  flex-direction: column;
+  gap: var(--espacio-2);
+}
+
+.encabezadoFila {
+  display: flex;
+  align-items: center;
+  gap: var(--espacio-3);
+}
+
+.texto {
+  flex: 1;
+  min-width: 0;
+  font: var(--texto-cuerpo);
+  overflow-wrap: anywhere;
+}
+
+.opcionImagen {
+  display: inline-flex;
+  flex: 1;
+  align-items: center;
+  gap: var(--espacio-3);
+  min-width: 0;
+}
+
+.cifra {
+  color: var(--color-texto-suave);
+  font: var(--texto-nota);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.etiquetaCorrecta {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--espacio-2);
+  color: var(--color-brote-fuerte);
+  font: var(--texto-nota);
+  font-weight: 700;
+}
+
+.etiquetaCorrecta svg {
+  width: 1rem;
+  height: 1rem;
+}
+
+.pista {
+  height: 12px;
+  overflow: hidden;
+  border-radius: var(--radio-pildora);
+  background: var(--color-borde);
+}
+
+.relleno {
+  height: 100%;
+  border-radius: inherit;
+  background: var(--color-primario);
+  transition: width var(--duracion-media) var(--curva);
+}
+
+.rellenoAciertos {
+  background: var(--color-brote);
+}
+
+/* revelada: la correcta en broteFuerte; las demás, tenues */
+.correcta .texto {
+  color: var(--color-brote-fuerte);
+  font-weight: 700;
+}
+
+.correcta .relleno {
+  background: var(--color-brote-fuerte);
+}
+
+.tenue .texto,
+.tenue .cifra {
+  color: var(--color-texto-tenue);
+}
+
+.tenue .relleno {
+  background: var(--color-texto-tenue);
+}
+
+.correctaTexto {
+  display: flex;
+  flex-direction: column;
+  gap: var(--espacio-2);
+  padding: var(--espacio-4) var(--espacio-5);
+  border-radius: var(--radio-medio);
+  background: var(--color-brote-suave);
+}
+
+.tituloCorrecta {
+  color: var(--color-brote-fuerte);
+  font: var(--texto-titulo3);
+}
+
+.detalle {
+  font: var(--texto-cuerpo);
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+.linea {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--espacio-2);
+}
+
+.codigo {
+  font: var(--texto-codigo);
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+/* el proyector, a varios metros */
+.proyector {
+  gap: var(--espacio-7);
+}
+
+.proyector .conteo,
+.proyector .texto,
+.proyector .detalle {
+  font: var(--texto-proyector-cuerpo);
+  letter-spacing: var(--espaciado-proyector-cuerpo);
+}
+
+.proyector .cifra,
+.proyector .etiquetaCorrecta {
+  font: var(--texto-proyector-cuerpo);
+}
+
+.proyector .tituloCorrecta {
+  font: var(--texto-proyector2);
+  letter-spacing: var(--espaciado-proyector2);
+}
+
+.proyector .codigo {
+  font-size: 1.5rem;
+  line-height: 2rem;
+}
+
+.proyector .pista {
+  height: 24px;
+}
+
+.proyector .iconoConteo,
+.proyector .etiquetaCorrecta svg {
+  width: 1.75rem;
+  height: 1.75rem;
+}

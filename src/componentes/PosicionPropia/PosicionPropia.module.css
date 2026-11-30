@@ -1,0 +1,79 @@
+.posicion {
+  display: flex;
+  align-items: center;
+  gap: var(--espacio-5);
+  padding: var(--espacio-5) var(--espacio-6);
+  border-radius: var(--radio-grande);
+}
+
+.circulo {
+  display: grid;
+  place-items: center;
+  width: 3rem;
+  height: 3rem;
+  flex-shrink: 0;
+  border-radius: var(--radio-pildora);
+  background: var(--color-primario-suave);
+  color: var(--color-primario);
+}
+
+.icono {
+  width: 1.5rem;
+  height: 1.5rem;
+}
+
+.textos {
+  display: flex;
+  flex-direction: column;
+  gap: var(--espacio-2);
+}
+
+.lugar {
+  font: var(--texto-titulo2);
+  letter-spacing: var(--espaciado-titulo2);
+}
+
+.puntos {
+  font: var(--texto-cuerpo);
+}
+
+.ultimos {
+  color: var(--color-texto-suave);
+  font: var(--texto-cuerpo);
+  font-weight: 600;
+}
+
+.gano {
+  color: var(--color-brote-fuerte);
+}
+
+.bono {
+  color: var(--color-texto-suave);
+  font-weight: 500;
+}
+
+/* la pantalla final del juego */
+.grande {
+  flex-direction: column;
+  text-align: center;
+  padding: var(--espacio-8);
+}
+
+.grande .textos {
+  align-items: center;
+}
+
+.grande .circulo {
+  width: 4.5rem;
+  height: 4.5rem;
+}
+
+.grande .icono {
+  width: 2.25rem;
+  height: 2.25rem;
+}
+
+.grande .lugar {
+  font: var(--texto-display);
+  letter-spacing: var(--espaciado-display);
+}

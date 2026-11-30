@@ -19,6 +19,8 @@ type PropsCampoTexto = {
   deshabilitado?: boolean;
   // F12: letra monoespaciada y sin corrector, para comandos y nombres de Git
   codigo?: boolean;
+  // F17: teclado numérico (el código de una sala)
+  numerico?: boolean;
   // algo que va dentro del recuadro, a la derecha (p. ej. "Mostrar" en la contraseña)
   accesorio?: ReactNode;
 };
@@ -41,6 +43,7 @@ export default function CampoTexto({
   maxLongitud,
   deshabilitado = false,
   codigo = false,
+  numerico = false,
   accesorio,
 }: PropsCampoTexto) {
   const idDescripcion = `${id}-descripcion`;
@@ -57,6 +60,7 @@ export default function CampoTexto({
           id={id}
           className={`${estilos.entrada} ${codigo ? estilos.codigo : ""}`}
           type={tipo}
+          inputMode={numerico ? "numeric" : undefined}
           value={valor}
           onChange={(evento) => alCambiar(evento.target.value)}
           autoComplete={codigo ? "off" : autoComplete}

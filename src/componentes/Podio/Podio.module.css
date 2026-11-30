@@ -1,0 +1,65 @@
+.podio {
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  gap: var(--espacio-6);
+  width: 100%;
+  height: min(60vh, 34rem);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+/* columnas de vidrio opaco: el proyector no usa transparencia */
+.columna {
+  display: flex;
+  flex: 0 1 18rem;
+  flex-direction: column;
+  align-items: center;
+  justify-content: flex-start;
+  gap: var(--espacio-3);
+  min-width: 0;
+  padding: var(--espacio-6) var(--espacio-5);
+  border: 1px solid var(--color-borde);
+  border-radius: var(--radio-grande) var(--radio-grande) 0 0;
+  background: var(--color-vidrio-opaco);
+  text-align: center;
+  animation: aparecerColumna var(--duracion-lenta) var(--curva) both;
+}
+
+@keyframes aparecerColumna {
+  from {
+    opacity: 0;
+    transform: translateY(2rem);
+  }
+}
+
+.icono {
+  width: 3rem;
+  height: 3rem;
+  color: var(--color-acento);
+}
+
+.lugar {
+  font: var(--texto-proyector1);
+  letter-spacing: var(--espaciado-proyector1);
+}
+
+.nombre {
+  font: var(--texto-proyector2);
+  letter-spacing: var(--espaciado-proyector2);
+  overflow-wrap: anywhere;
+}
+
+.puntos {
+  color: var(--color-texto-suave);
+  font: var(--texto-proyector-cuerpo);
+  letter-spacing: var(--espaciado-proyector-cuerpo);
+}
+
+/* "reducir movimiento": todos a la vez y sin desplazamiento */
+@media (prefers-reduced-motion: reduce) {
+  .columna {
+    animation: none;
+  }
+}

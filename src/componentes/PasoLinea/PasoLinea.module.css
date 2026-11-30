@@ -1,0 +1,90 @@
+.paso {
+  display: flex;
+  flex-direction: column;
+  gap: var(--espacio-4);
+  padding: var(--espacio-4) var(--espacio-5);
+  border-radius: var(--radio-medio);
+}
+
+.conError {
+  border-color: var(--color-error);
+}
+
+.fila {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--espacio-4);
+}
+
+.numero {
+  min-width: 1.5rem;
+  color: var(--color-texto-suave);
+  font: var(--texto-etiqueta);
+  font-variant-numeric: tabular-nums;
+  text-align: right;
+}
+
+.circulo {
+  display: grid;
+  place-items: center;
+  width: 2.25rem;
+  height: 2.25rem;
+  flex-shrink: 0;
+  border-radius: var(--radio-pildora);
+  background: var(--color-primario-suave);
+  color: var(--color-primario);
+}
+
+.icono {
+  width: 1.125rem;
+  height: 1.125rem;
+}
+
+.textos {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: var(--espacio-1);
+  min-width: 10rem;
+}
+
+.titulo {
+  font: var(--texto-cuerpo-chico);
+  font-weight: 700;
+}
+
+.resumen {
+  font: var(--texto-cuerpo-chico);
+  overflow-wrap: anywhere;
+}
+
+.leccion {
+  color: var(--color-texto-suave);
+  font: var(--texto-nota);
+}
+
+.acciones {
+  display: flex;
+  align-items: center;
+  gap: var(--espacio-2);
+}
+
+.tiempo {
+  max-width: 18rem;
+  padding-left: calc(1.5rem + var(--espacio-4));
+}
+
+.error {
+  display: flex;
+  align-items: center;
+  gap: var(--espacio-2);
+  color: var(--color-error);
+  font: var(--texto-nota);
+}
+
+.iconoError {
+  width: 1rem;
+  height: 1rem;
+  flex-shrink: 0;
+}

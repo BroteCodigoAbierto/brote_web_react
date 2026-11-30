@@ -1,0 +1,7 @@
+/* el código, grande, centrado y espaciado para leerlo de un vistazo */
+.codigoSala input {
+  font: var(--texto-titulo2);
+  letter-spacing: 4px;
+  text-align: center;
+  font-variant-numeric: tabular-nums;
+}

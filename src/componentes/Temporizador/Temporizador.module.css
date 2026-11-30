@@ -1,0 +1,86 @@
+.temporizador {
+  display: inline-flex;
+  flex-direction: column;
+  gap: var(--espacio-3);
+  min-width: 10rem;
+}
+
+.pildora {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  align-items: center;
+  column-gap: var(--espacio-3);
+  padding: var(--espacio-3) var(--espacio-5);
+  border-radius: var(--radio-pildora);
+}
+
+.icono {
+  grid-row: span 2;
+  width: 1.25rem;
+  height: 1.25rem;
+  color: var(--color-primario);
+}
+
+.tiempo {
+  font: var(--texto-titulo3);
+  letter-spacing: var(--espaciado-titulo3);
+  font-variant-numeric: tabular-nums;
+}
+
+.nota {
+  color: var(--color-texto-suave);
+  font: var(--texto-nota);
+}
+
+.barra {
+  height: 6px;
+  overflow: hidden;
+  border-radius: var(--radio-pildora);
+  background: var(--color-borde);
+}
+
+/* se vacía de a poco; con "reducir movimiento", global.css quita la transición y va a saltos */
+.relleno {
+  height: 100%;
+  border-radius: inherit;
+  background: var(--color-primario);
+  transition: width 250ms linear;
+}
+
+/* los últimos 10 s: el color nunca es la única pista (cambia el icono y la nota) */
+.ultimos .icono,
+.ultimos .tiempo {
+  color: var(--color-error);
+}
+
+.ultimos .relleno {
+  background: var(--color-error);
+}
+
+/* el proyector, a varios metros */
+.proyector {
+  min-width: 18rem;
+}
+
+.proyector .pildora {
+  padding: var(--espacio-5) var(--espacio-7);
+}
+
+.proyector .icono {
+  width: 2.5rem;
+  height: 2.5rem;
+}
+
+.proyector .tiempo {
+  font: var(--texto-proyector1);
+  letter-spacing: var(--espaciado-proyector1);
+}
+
+.proyector .nota {
+  font: var(--texto-proyector-cuerpo);
+  letter-spacing: var(--espaciado-proyector-cuerpo);
+}
+
+.proyector .barra {
+  height: 12px;
+}

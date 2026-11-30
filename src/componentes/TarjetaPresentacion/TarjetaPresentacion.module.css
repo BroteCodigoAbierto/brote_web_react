@@ -1,0 +1,47 @@
+.tarjeta {
+  display: flex;
+  flex-direction: column;
+  gap: var(--espacio-3);
+  padding: var(--espacio-5);
+}
+
+.fila {
+  display: flex;
+  align-items: center;
+  gap: var(--espacio-4);
+}
+
+.circulo {
+  display: grid;
+  place-items: center;
+  width: 2.75rem;
+  height: 2.75rem;
+  flex-shrink: 0;
+  border-radius: var(--radio-pildora);
+  background: var(--color-primario-suave);
+  color: var(--color-primario);
+}
+
+.icono {
+  width: 1.25rem;
+  height: 1.25rem;
+}
+
+.textos {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: var(--espacio-1);
+  min-width: 0;
+}
+
+.titulo {
+  font: var(--texto-titulo3);
+  letter-spacing: var(--espaciado-titulo3);
+  overflow-wrap: anywhere;
+}
+
+.nota {
+  color: var(--color-texto-suave);
+  font: var(--texto-nota);
+}

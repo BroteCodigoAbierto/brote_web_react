@@ -1,4 +1,4 @@
-import { Building2, Compass, LayoutDashboard, PenTool } from "lucide-react";
+import { Building2, Compass, LayoutDashboard, PenTool, Radio } from "lucide-react";
 import { Link, NavLink, Outlet, useNavigate, useParams } from "react-router";
 import { useEspacio } from "../../hooks/useEspacio.ts";
 import { useSesion } from "../../hooks/useSesion.ts";
@@ -107,6 +107,18 @@ export default function Layout() {
                   <PenTool className={estilos.iconoNav} aria-hidden="true" />
                   <span className={estilos.textoNav}>Estudio</span>
                 </NavLink>
+                {configuracion.aulaEnVivo && (
+                  <NavLink
+                    to="/vivo"
+                    aria-label="En vivo"
+                    className={({ isActive }) =>
+                      `${estilos.enlaceNav} ${isActive ? estilos.enlaceNavActivo : ""}`
+                    }
+                  >
+                    <Radio className={estilos.iconoNav} aria-hidden="true" />
+                    <span className={estilos.textoNav}>En vivo</span>
+                  </NavLink>
+                )}
               </>
             )}
           </nav>

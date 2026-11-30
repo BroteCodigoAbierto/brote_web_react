@@ -1,0 +1,66 @@
+.codigoSala {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--espacio-6);
+}
+
+.qr {
+  width: 10rem;
+  height: 10rem;
+  flex-shrink: 0;
+  border-radius: var(--radio-chico);
+}
+
+/* módulos `texto` sobre `vidrioOpaco`: se lee en claro y en oscuro */
+.fondoQr {
+  fill: var(--color-vidrio-opaco);
+}
+
+.modulos {
+  fill: var(--color-texto);
+}
+
+.textos {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--espacio-3);
+  min-width: 0;
+}
+
+.codigo {
+  font: var(--texto-titulo1);
+  letter-spacing: var(--espaciado-titulo1);
+  font-variant-numeric: tabular-nums;
+}
+
+.enlace {
+  color: var(--color-texto-suave);
+  font: var(--texto-nota);
+  overflow-wrap: anywhere;
+}
+
+.proyector {
+  flex-direction: column;
+  text-align: center;
+}
+
+.proyector .qr {
+  width: 22.5rem;
+  height: 22.5rem;
+}
+
+.proyector .textos {
+  align-items: center;
+}
+
+.proyector .codigo {
+  font: var(--texto-proyector1);
+  letter-spacing: var(--espaciado-proyector1);
+}
+
+.proyector .enlace {
+  font: var(--texto-proyector-cuerpo);
+  letter-spacing: var(--espaciado-proyector-cuerpo);
+}
