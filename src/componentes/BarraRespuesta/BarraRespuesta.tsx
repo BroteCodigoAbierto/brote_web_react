@@ -18,11 +18,14 @@ type PropsBarraRespuesta = {
   detalle?: string;
   // F13: la respuesta con imágenes, una línea por renglón; cada imagen, una miniatura
   lineas?: ParteRespuesta[][];
-  textoBoton: string;
+  // F17: los puntos del juego al revelar, debajo del título
+  puntos?: { ganados: number; racha: number };
+  // F17: sin texto ni acción no hay botón (en vivo, después de enviar: avanza el docente)
+  textoBoton?: string;
   deshabilitado?: boolean;
   // al ponerse en true, el foco pasa al botón (F11: la respuesta quedó completa)
   enfocar?: boolean;
-  alPulsar: () => void;
+  alPulsar?: () => void;
 };
 
 // Enter en estos ya hace algo por su cuenta: salto de línea, pulsar el botón
@@ -41,6 +44,7 @@ export default function BarraRespuesta({
   codigo,
   detalle,
   lineas,
+  puntos,
   textoBoton,
   deshabilitado = false,
   enfocar = false,
@@ -48,6 +52,7 @@ export default function BarraRespuesta({
 }: PropsBarraRespuesta) {
   const contenedor = useRef<HTMLDivElement>(null);
   const enRecuadro = useAmbito() !== null;
+  const conBoton = textoBoton !== undefined && alPulsar !== undefined;
 
   useEffect(() => {
     if (estado !== "neutro") contenedor.current?.querySelector("button")?.focus();
@@ -59,7 +64,7 @@ export default function BarraRespuesta({
 
   useTeclasActividad((evento) => {
     if (evento.key !== "Enter" || evento.isComposing || evento.defaultPrevented) return;
-    if (deshabilitado || enterPropio(evento.target)) return;
+    if (!alPulsar || deshabilitado || enterPropio(evento.target)) return;
     evento.preventDefault();
     alPulsar();
   });
@@ -74,6 +79,12 @@ export default function BarraRespuesta({
             <p className={estilos.titulo}>
               {estado !== "neutro" && <Icono className={estilos.icono} aria-hidden="true" />}
               {titulo}
+            </p>
+          )}
+          {puntos && (
+            <p className={`${estilos.puntos} ${puntos.ganados > 0 ? estilos.conPuntos : ""}`}>
+              +{puntos.ganados} puntos
+              {puntos.racha > 0 && <span> · +{puntos.racha} de racha</span>}
             </p>
           )}
           {/* el código y el detalle se desplazan juntos, y "Continuar" sigue a la vista */}
@@ -103,9 +114,11 @@ export default function BarraRespuesta({
             </div>
           )}
         </div>
-        <Boton anchoCompleto deshabilitado={deshabilitado} alPulsar={alPulsar}>
-          {textoBoton}
-        </Boton>
+        {conBoton && (
+          <Boton anchoCompleto deshabilitado={deshabilitado} alPulsar={alPulsar}>
+            {textoBoton}
+          </Boton>
+        )}
       </Superficie>
     </div>
   );

@@ -1,5 +1,4 @@
 import { useId, useState } from "react";
-import BarraRespuesta from "../../componentes/BarraRespuesta/BarraRespuesta.tsx";
 import BloqueCodigo from "../../componentes/BloqueCodigo/BloqueCodigo.tsx";
 import ImagenAmpliable from "../../componentes/ImagenAmpliable/ImagenAmpliable.tsx";
 import OpcionRespuesta, {
@@ -8,7 +7,9 @@ import OpcionRespuesta, {
 import { useEnfocarAlMontar } from "../../hooks/useEnfocarAlMontar.ts";
 import { useTeclasActividad } from "../../hooks/useTeclasActividad.ts";
 import { mezclar, textoOpcion } from "../../utilidades/actividades.ts";
+import BarraPregunta from "../BarraPregunta.tsx";
 import comun from "../comun.module.css";
+import { useEstadoPregunta } from "../enVivo.ts";
 import type { PropsActividad } from "../tipos.ts";
 import estilos from "./OpcionMultiple.module.css";
 
@@ -19,19 +20,24 @@ function escribiendo(objetivo: EventTarget | null): boolean {
 
 // Opción múltiple (spec F03): una sola correcta, opciones mezcladas cada vez
 // que aparece la pregunta (en el prototipo la correcta siempre era la primera). Desde F13,
-// la pregunta puede llevar una imagen y las opciones pueden ser imágenes (mosaicos).
+// la pregunta puede llevar una imagen y las opciones pueden ser imágenes (mosaicos). Desde F17,
+// también en vivo (`enVivo`).
 export default function OpcionMultiple({
   actividad,
   alInteractuar,
   alTerminar,
+  enVivo,
 }: PropsActividad<"opcionMultiple">) {
   const { pregunta, imagen, codigo, opciones, correcta } = actividad;
   // se mezclan una sola vez, al montar; cada una recuerda su lugar original
   const [mezcladas] = useState(() =>
     mezclar(opciones.map((opcion, indice) => ({ opcion, indice }))),
   );
-  const [elegida, setElegida] = useState<number | null>(null);
-  const [comprobada, setComprobada] = useState(false);
+  const [elegida, setElegida] = useState<number | null>(
+    () => enVivo?.respuestaInicial?.elegida ?? null,
+  );
+  const estado = useEstadoPregunta(enVivo);
+  const { quieta, resultadoVisible } = estado;
   const inicio = useEnfocarAlMontar<HTMLHeadingElement>();
   const idPregunta = useId();
   const conSimbolos = opciones.some((opcion) => "simbolo" in opcion);
@@ -39,13 +45,13 @@ export default function OpcionMultiple({
   const acerto = elegida === correcta;
 
   function elegir(indice: number) {
-    if (comprobada) return;
+    if (quieta) return;
     setElegida(indice);
     alInteractuar();
   }
 
   useTeclasActividad((evento) => {
-    if (comprobada || evento.ctrlKey || evento.metaKey || evento.altKey) return;
+    if (quieta || evento.ctrlKey || evento.metaKey || evento.altKey) return;
     if (escribiendo(evento.target)) return;
     const lugar = Number(evento.key);
     const opcion = mezcladas[lugar - 1];
@@ -55,7 +61,7 @@ export default function OpcionMultiple({
   });
 
   function estadoDe(indice: number): EstadoOpcion {
-    if (!comprobada) return indice === elegida ? "seleccionada" : "normal";
+    if (!resultadoVisible) return indice === elegida ? "seleccionada" : "normal";
     if (indice === correcta) return "correcta";
     return indice === elegida ? "incorrecta" : "normal";
   }
@@ -86,31 +92,28 @@ export default function OpcionMultiple({
                 ? { simbolo: opcion.simbolo }
                 : { texto: opcion.texto })}
             numero={lugar + 1}
-            deshabilitada={comprobada}
+            deshabilitada={quieta}
             alElegir={() => elegir(indice)}
           />
         ))}
       </div>
-      {comprobada ? (
-        <BarraRespuesta
-          estado={acerto ? "correcto" : "incorrecto"}
-          titulo={acerto ? "¡Correcto!" : "Respuesta correcta:"}
-          {...(acerto || !respuestaCorrecta
+      <BarraPregunta
+        estado={estado}
+        enVivo={enVivo}
+        acierto={acerto}
+        alFallar={
+          !respuestaCorrecta
             ? {}
             : "imagen" in respuestaCorrecta
               ? { lineas: [[{ imagen: respuestaCorrecta.imagen }]] }
-              : { detalle: textoOpcion(respuestaCorrecta) })}
-          textoBoton="Continuar"
-          alPulsar={() => alTerminar(acerto ? "acierto" : "fallo")}
-        />
-      ) : (
-        <BarraRespuesta
-          estado="neutro"
-          textoBoton="Comprobar"
-          deshabilitado={elegida === null}
-          alPulsar={() => setComprobada(true)}
-        />
-      )}
+              : { detalle: textoOpcion(respuestaCorrecta) }
+        }
+        lista={elegida !== null}
+        alComprobar={() => {
+          if (elegida !== null) estado.comprobar({ tipo: "opcionMultiple", elegida });
+        }}
+        alContinuar={(bien) => alTerminar(bien ? "acierto" : "fallo")}
+      />
     </div>
   );
 }

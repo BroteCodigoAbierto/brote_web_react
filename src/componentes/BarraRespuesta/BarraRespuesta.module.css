@@ -67,6 +67,22 @@
   color: var(--color-error);
 }
 
+/* F17: los puntos del juego; "+0" en textoSuave */
+.puntos {
+  color: var(--color-texto-suave);
+  font: var(--texto-titulo3);
+  letter-spacing: var(--espaciado-titulo3);
+}
+
+.conPuntos {
+  color: var(--color-brote-fuerte);
+}
+
+.puntos span {
+  color: var(--color-texto-suave);
+  font: var(--texto-cuerpo);
+}
+
 .icono {
   width: 1.375rem;
   height: 1.375rem;

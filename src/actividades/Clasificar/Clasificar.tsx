@@ -1,5 +1,4 @@
 import { useState } from "react";
-import BarraRespuesta from "../../componentes/BarraRespuesta/BarraRespuesta.tsx";
 import ElementoRespuesta from "../../componentes/ElementoRespuesta/ElementoRespuesta.tsx";
 import type { EstadoOpcion } from "../../componentes/OpcionRespuesta/OpcionRespuesta.tsx";
 import ZonaElementos from "../../componentes/ZonaElementos/ZonaElementos.tsx";
@@ -16,24 +15,28 @@ import {
   soltarEnClasificar,
   type EstadoClasificar,
 } from "../../utilidades/relacionar.ts";
+import BarraPregunta from "../BarraPregunta.tsx";
 import comun from "../comun.module.css";
+import { useEstadoPregunta } from "../enVivo.ts";
 import type { PropsActividad } from "../tipos.ts";
 import estilos from "./Clasificar.module.css";
 
 // Clasificar (spec F11): cada elemento va en una categoría, pulsando o arrastrando. Se acierta
-// solo si todos están en la suya.
+// solo si todos están en la suya. Desde F17, también en vivo.
 export default function Clasificar({
   actividad,
   alInteractuar,
   alTerminar,
+  enVivo,
 }: PropsActividad<"clasificar">) {
   const { categorias, elementos } = actividad;
   const [orden] = useState(() => mezclar(elementos.map((_, indice) => indice)));
-  const [estado, setEstado] = useState<EstadoClasificar>({
-    categoriaDe: elementos.map(() => null),
+  const [estado, setEstado] = useState<EstadoClasificar>(() => ({
+    categoriaDe: elementos.map((_, i) => enVivo?.respuestaInicial?.categorias[i] ?? null),
     seleccion: null,
-  });
-  const [comprobada, setComprobada] = useState(false);
+  }));
+  const pregunta = useEstadoPregunta(enVivo);
+  const { quieta, resultadoVisible } = pregunta;
   const [anuncio, setAnuncio] = useState("");
   const inicio = useEnfocarAlMontar<HTMLHeadingElement>();
   const { raiz, pedirFoco, enfocarComprobar } = useFocoElementos();
@@ -76,6 +79,7 @@ export default function Clasificar({
   }
 
   function cambiar(nuevo: EstadoClasificar) {
+    if (quieta) return;
     setEstado(nuevo);
     setAnuncio(anuncioDe(nuevo));
     alInteractuar();
@@ -95,7 +99,7 @@ export default function Clasificar({
   }
 
   function estadoDe(indice: number): EstadoOpcion {
-    if (comprobada) {
+    if (resultadoVisible) {
       return categoriaDe[indice] === elementos[indice]?.categoria ? "correcta" : "incorrecta";
     }
     return seleccion === indice ? "seleccionada" : "normal";
@@ -125,12 +129,12 @@ export default function Clasificar({
           : { texto: textoDe(indice), forma: "compacta" as const })}
         estado={estadoDe(indice)}
         atenuada={arrastre.item === indice}
-        deshabilitada={comprobada}
+        deshabilitada={quieta}
         etiqueta={etiquetaDe(indice)}
         alPulsar={() => pulsar(pulsarElementoClasificar(estado, indice))}
         data-elemento={indice}
         data-sin-colocar={categoriaDe[indice] === null ? "" : undefined}
-        {...(comprobada ? {} : arrastre.propsOrigen(indice))}
+        {...(quieta ? {} : arrastre.propsOrigen(indice))}
       />
     );
   }
@@ -143,7 +147,7 @@ export default function Clasificar({
       <ZonaElementos
         etiqueta="Elementos sin colocar"
         resaltada={arrastre.destino === SIN_COLOCAR}
-        {...(comprobada ? {} : arrastre.propsDestino(SIN_COLOCAR))}
+        {...(quieta ? {} : arrastre.propsDestino(SIN_COLOCAR))}
       >
         {zona(orden.filter((indice) => categoriaDe[indice] === null))}
       </ZonaElementos>
@@ -154,8 +158,8 @@ export default function Clasificar({
             titulo={nombre}
             etiqueta={`Categoría ${nombre}`}
             resaltada={arrastre.destino === categoria}
-            alPulsar={comprobada ? undefined : () => pulsar(pulsarCategoria(estado, categoria))}
-            {...(comprobada ? {} : arrastre.propsDestino(categoria))}
+            alPulsar={quieta ? undefined : () => pulsar(pulsarCategoria(estado, categoria))}
+            {...(quieta ? {} : arrastre.propsDestino(categoria))}
           >
             {zona(orden.filter((indice) => categoriaDe[indice] === categoria))}
           </ZonaElementos>
@@ -164,23 +168,22 @@ export default function Clasificar({
       <p className="oculto" aria-live="polite">
         {anuncio}
       </p>
-      {comprobada ? (
-        <BarraRespuesta
-          estado={acerto ? "correcto" : "incorrecto"}
-          titulo={acerto ? "¡Correcto!" : "Respuesta correcta:"}
-          {...(acerto ? {} : detalleClasificar(actividad, categoriaDe))}
-          textoBoton="Continuar"
-          alPulsar={() => alTerminar(acerto ? "acierto" : "fallo")}
-        />
-      ) : (
-        <BarraRespuesta
-          estado="neutro"
-          textoBoton="Comprobar"
-          deshabilitado={!completa}
-          enfocar={enfocarComprobar}
-          alPulsar={() => setComprobada(true)}
-        />
-      )}
+      <BarraPregunta
+        estado={pregunta}
+        enVivo={enVivo}
+        acierto={acerto}
+        alFallar={detalleClasificar(actividad, categoriaDe)}
+        lista={completa}
+        enfocar={enfocarComprobar}
+        alComprobar={() => {
+          if (!completa) return;
+          pregunta.comprobar({
+            tipo: "clasificar",
+            categorias: categoriaDe.map((categoria) => categoria ?? 0),
+          });
+        }}
+        alContinuar={(bien) => alTerminar(bien ? "acierto" : "fallo")}
+      />
     </div>
   );
 }

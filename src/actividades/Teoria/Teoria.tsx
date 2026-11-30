@@ -11,8 +11,9 @@ import estilos from "./Teoria.module.css";
 
 // Teoría (spec F03): título, párrafos, código y puntos clave, solo los que
 // tenga y en ese orden. "Continuar" está disponible desde el principio. Desde F13, cada
-// [imagen] del texto es una imagen, entre párrafos.
-export default function Teoria({ actividad, alTerminar }: PropsActividad<"teoria">) {
+// [imagen] del texto es una imagen, entre párrafos. Desde F17, en vivo a ritmo del docente no
+// tiene barra: avanza el docente.
+export default function Teoria({ actividad, alTerminar, enVivo }: PropsActividad<"teoria">) {
   const { titulo, texto, codigo, puntosClave, imagenes = [] } = actividad;
   const inicio = useEnfocarAlMontar<HTMLHeadingElement>();
 
@@ -46,11 +47,13 @@ export default function Teoria({ actividad, alTerminar }: PropsActividad<"teoria
           </ul>
         )}
       </Superficie>
-      <BarraRespuesta
-        estado="neutro"
-        textoBoton="Continuar"
-        alPulsar={() => alTerminar("sinCalificar")}
-      />
+      {(enVivo?.retroalimentacion ?? "inmediata") === "inmediata" && (
+        <BarraRespuesta
+          estado="neutro"
+          textoBoton="Continuar"
+          alPulsar={() => alTerminar("sinCalificar")}
+        />
+      )}
     </div>
   );
 }

@@ -1,5 +1,4 @@
 import { Fragment, useState } from "react";
-import BarraRespuesta from "../../componentes/BarraRespuesta/BarraRespuesta.tsx";
 import ElementoRespuesta from "../../componentes/ElementoRespuesta/ElementoRespuesta.tsx";
 import LugarElemento from "../../componentes/LugarElemento/LugarElemento.tsx";
 import Superficie from "../../componentes/Superficie/Superficie.tsx";
@@ -21,34 +20,42 @@ import {
   textoConFichas,
   type Lugares,
 } from "../../utilidades/relacionar.ts";
+import BarraPregunta from "../BarraPregunta.tsx";
 import comun from "../comun.module.css";
+import { useEstadoPregunta } from "../enVivo.ts";
 import type { PropsActividad } from "../tipos.ts";
 import estilos from "./BancoPalabras.module.css";
 
 // Banco de palabras (spec F11): cada espacio del texto se llena con una ficha, y cada ficha se
-// usa una sola vez. Se acierta solo si todos los espacios son correctos.
+// usa una sola vez. Se acierta solo si todos los espacios son correctos. Desde F17, también en
+// vivo.
 export default function BancoPalabras({
   actividad,
   alInteractuar,
   alTerminar,
+  enVivo,
 }: PropsActividad<"bancoPalabras">) {
   const { fichas, espacios } = actividad;
   const [orden] = useState(() => mezclar(fichas.map((_, indice) => indice)));
-  const [lugares, setLugares] = useState<Lugares>(() => lugaresVacios(espacios.length));
-  const [comprobada, setComprobada] = useState(false);
+  const [lugares, setLugares] = useState<Lugares>(
+    () => enVivo?.respuestaInicial?.fichas ?? lugaresVacios(espacios.length),
+  );
+  const pregunta = useEstadoPregunta(enVivo);
+  const { quieta, resultadoVisible } = pregunta;
   const [anuncio, setAnuncio] = useState("");
   const inicio = useEnfocarAlMontar<HTMLHeadingElement>();
   const { raiz, pedirFoco, enfocarComprobar } = useFocoElementos();
   const trozos = partirEnEspacios(actividad.texto);
   const completa = primerLibre(lugares) === -1;
   const acerto = lugares.every((ficha, espacio) => fichaCorrecta(actividad, ficha, espacio));
-  const solucion = comprobada && !acerto ? solucionBanco(actividad, lugares) : [];
+  const solucion = resultadoVisible && !acerto ? solucionBanco(actividad, lugares) : [];
 
   const arrastre = useArrastrarElemento<number, number | typeof SIN_COLOCAR>({
     alSoltar: (item, destino) => cambiar(soltarEnLugares(lugares, item, destino), item),
   });
 
   function cambiar(nuevos: Lugares, ficha: number) {
+    if (quieta) return;
     const espacio = nuevos.indexOf(ficha);
     const texto = fichas[ficha] ?? "";
     setLugares(nuevos);
@@ -70,7 +77,7 @@ export default function BancoPalabras({
   function dibujar(ficha: number, espacio: number | null) {
     const texto = fichas[ficha] ?? "";
     const correcta = espacio !== null && fichaCorrecta(actividad, ficha, espacio);
-    const enEspacio = comprobada && espacio !== null;
+    const enEspacio = resultadoVisible && espacio !== null;
     const partes = [
       texto,
       espacio !== null && `espacio ${espacio + 1}`,
@@ -83,12 +90,12 @@ export default function BancoPalabras({
         forma="compacta"
         estado={enEspacio ? (correcta ? "correcta" : "incorrecta") : "normal"}
         atenuada={arrastre.item === ficha}
-        deshabilitada={comprobada}
+        deshabilitada={quieta}
         etiqueta={partes.filter(Boolean).join(", ")}
         alPulsar={() => pulsar(ficha)}
         data-elemento={ficha}
         data-sin-colocar={espacio === null ? "" : undefined}
-        {...(comprobada ? {} : arrastre.propsOrigen(ficha))}
+        {...(quieta ? {} : arrastre.propsOrigen(ficha))}
       />
     );
   }
@@ -99,11 +106,11 @@ export default function BancoPalabras({
     return (
       <LugarElemento
         enLinea
-        estado={comprobada ? (correcta ? "correcto" : "incorrecto") : "normal"}
-        esperada={comprobada && !correcta ? fichas[solucion[espacio] ?? -1] : undefined}
+        estado={resultadoVisible ? (correcta ? "correcto" : "incorrecto") : "normal"}
+        esperada={resultadoVisible && !correcta ? fichas[solucion[espacio] ?? -1] : undefined}
         resaltado={arrastre.destino === espacio}
         etiqueta={`Espacio ${espacio + 1}, vacío`}
-        {...(comprobada ? {} : arrastre.propsDestino(espacio))}
+        {...(quieta ? {} : arrastre.propsDestino(espacio))}
       >
         {ficha === null ? undefined : dibujar(ficha, espacio)}
       </LugarElemento>
@@ -128,30 +135,26 @@ export default function BancoPalabras({
       <ZonaElementos
         etiqueta="Banco de fichas"
         resaltada={arrastre.destino === SIN_COLOCAR}
-        {...(comprobada ? {} : arrastre.propsDestino(SIN_COLOCAR))}
+        {...(quieta ? {} : arrastre.propsDestino(SIN_COLOCAR))}
       >
         {orden.filter((ficha) => !lugares.includes(ficha)).map((ficha) => dibujar(ficha, null))}
       </ZonaElementos>
       <p className="oculto" aria-live="polite">
         {anuncio}
       </p>
-      {comprobada ? (
-        <BarraRespuesta
-          estado={acerto ? "correcto" : "incorrecto"}
-          titulo={acerto ? "¡Correcto!" : "Respuesta correcta:"}
-          detalle={acerto ? undefined : textoConFichas(actividad, solucion)}
-          textoBoton="Continuar"
-          alPulsar={() => alTerminar(acerto ? "acierto" : "fallo")}
-        />
-      ) : (
-        <BarraRespuesta
-          estado="neutro"
-          textoBoton="Comprobar"
-          deshabilitado={!completa}
-          enfocar={enfocarComprobar}
-          alPulsar={() => setComprobada(true)}
-        />
-      )}
+      <BarraPregunta
+        estado={pregunta}
+        enVivo={enVivo}
+        acierto={acerto}
+        alFallar={{ detalle: textoConFichas(actividad, solucion) }}
+        lista={completa}
+        enfocar={enfocarComprobar}
+        alComprobar={() => {
+          if (!completa) return;
+          pregunta.comprobar({ tipo: "bancoPalabras", fichas: lugares.map((f) => f ?? 0) });
+        }}
+        alContinuar={(bien) => alTerminar(bien ? "acierto" : "fallo")}
+      />
     </div>
   );
 }

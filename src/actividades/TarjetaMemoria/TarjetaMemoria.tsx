@@ -7,17 +7,22 @@ import comun from "../comun.module.css";
 import type { PropsActividad } from "../tipos.ts";
 
 // Tarjeta de memoria (spec F03): se voltea las veces que quiera; "Continuar"
-// se habilita al voltearla por primera vez. No se califica.
+// se habilita al voltearla por primera vez. No se califica. Desde F17, en vivo a ritmo del
+// docente la voltea el docente para todos y no tiene barra.
 export default function TarjetaMemoria({
   actividad,
   alInteractuar,
   alTerminar,
+  enVivo,
 }: PropsActividad<"tarjeta">) {
-  const [volteada, setVolteada] = useState(false);
+  const [volteadaPropia, setVolteada] = useState(false);
   const [yaVolteada, setYaVolteada] = useState(false);
   const inicio = useEnfocarAlMontar<HTMLHeadingElement>();
+  const delDocente = enVivo !== undefined && enVivo.retroalimentacion !== "inmediata";
+  const volteada = delDocente ? enVivo.volteada : volteadaPropia;
 
   function voltear() {
+    if (delDocente) return;
     setVolteada((antes) => !antes);
     if (!yaVolteada) {
       setYaVolteada(true);
@@ -36,18 +41,20 @@ export default function TarjetaMemoria({
         volteada={volteada}
         alVoltear={voltear}
       />
-      {!yaVolteada && (
+      {!yaVolteada && !delDocente && (
         <p className={comun.indicacion}>
           <RotateCw aria-hidden="true" />
           Toca la tarjeta para voltearla
         </p>
       )}
-      <BarraRespuesta
-        estado="neutro"
-        textoBoton="Continuar"
-        deshabilitado={!yaVolteada}
-        alPulsar={() => alTerminar("sinCalificar")}
-      />
+      {!delDocente && (
+        <BarraRespuesta
+          estado="neutro"
+          textoBoton="Continuar"
+          deshabilitado={!yaVolteada}
+          alPulsar={() => alTerminar("sinCalificar")}
+        />
+      )}
     </div>
   );
 }

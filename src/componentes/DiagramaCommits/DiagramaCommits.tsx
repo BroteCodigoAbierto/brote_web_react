@@ -16,6 +16,8 @@ type PropsDiagramaCommits = {
   actividad: ActividadGrafoCommits;
   elegido: number | null;
   comprobado: boolean;
+  // F17: en vivo, después de enviar o en pausa: se ve lo elegido pero no se puede cambiar
+  deshabilitado?: boolean;
   alElegir: (indice: number) => void;
 };
 
@@ -37,6 +39,7 @@ export default function DiagramaCommits({
   actividad,
   elegido,
   comprobado,
+  deshabilitado = false,
   alElegir,
 }: PropsDiagramaCommits) {
   const [refDisponible, disponible] = useAncho<HTMLDivElement>();
@@ -113,7 +116,7 @@ export default function DiagramaCommits({
                     height: medida.area,
                   }}
                   onClick={() => alElegir(indice)}
-                  disabled={comprobado}
+                  disabled={comprobado || deshabilitado}
                   aria-label={nombreAccesibleCommit(actividad, indice, estado)}
                 >
                   <span

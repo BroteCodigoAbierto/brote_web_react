@@ -1,5 +1,4 @@
 import { useState } from "react";
-import BarraRespuesta from "../../componentes/BarraRespuesta/BarraRespuesta.tsx";
 import ElementoRespuesta from "../../componentes/ElementoRespuesta/ElementoRespuesta.tsx";
 import type { EstadoOpcion } from "../../componentes/OpcionRespuesta/OpcionRespuesta.tsx";
 import { useArrastrarElemento } from "../../hooks/useArrastrarElemento.ts";
@@ -21,28 +20,39 @@ import {
   type EstadoEmparejar,
   type Lado,
 } from "../../utilidades/relacionar.ts";
+import BarraPregunta from "../BarraPregunta.tsx";
 import comun from "../comun.module.css";
+import { useEstadoPregunta } from "../enVivo.ts";
 import type { PropsActividad } from "../tipos.ts";
 import estilos from "./Emparejar.module.css";
 
 // Emparejar (spec F11): dos columnas, y cada elemento de la izquierda se une con uno de la
 // derecha, pulsando o arrastrando. Se acierta solo si todas las parejas son correctas. Desde
-// F13, una columna puede ser de imágenes: mosaicos del ancho de la columna.
+// F13, una columna puede ser de imágenes: mosaicos del ancho de la columna. Desde F17, también
+// en vivo.
 export default function Emparejar({
   actividad,
   alInteractuar,
   alTerminar,
+  enVivo,
 }: PropsActividad<"emparejar">) {
   const { parejas } = actividad;
   const [ordenDerecha] = useState(() => mezclarSinResolver(parejas.length));
-  const [estado, setEstado] = useState<EstadoEmparejar>({ parejas: [], seleccion: null });
-  const [comprobada, setComprobada] = useState(false);
+  const [estado, setEstado] = useState<EstadoEmparejar>(() => ({
+    parejas: (enVivo?.respuestaInicial?.parejas ?? []).map((pareja, i) => ({
+      ...pareja,
+      numero: i + 1,
+    })),
+    seleccion: null,
+  }));
+  const pregunta = useEstadoPregunta(enVivo);
+  const { quieta, resultadoVisible } = pregunta;
   const [anuncio, setAnuncio] = useState("");
   const inicio = useEnfocarAlMontar<HTMLHeadingElement>();
   const { raiz, pedirFoco, enfocarComprobar } = useFocoElementos();
   const { parejas: formadas, seleccion } = estado;
   const completa = formadas.length === parejas.length;
-  const acerto = comprobada && formadas.every(esParejaCorrecta);
+  const acerto = completa && formadas.every(esParejaCorrecta);
 
   const arrastre = useArrastrarElemento<string, string>({
     alEmpezar: () => setEstado((antes) => ({ ...antes, seleccion: null })),
@@ -84,6 +94,7 @@ export default function Emparejar({
   }
 
   function cambiar(nuevo: EstadoEmparejar, elemento: ElementoPareja) {
+    if (quieta) return;
     setEstado(nuevo);
     setAnuncio(anuncioDe(nuevo, elemento));
     alInteractuar();
@@ -100,7 +111,7 @@ export default function Emparejar({
 
   function estadoDe(elemento: ElementoPareja): EstadoOpcion {
     const pareja = parejaDe(formadas, elemento);
-    if (comprobada) return pareja && esParejaCorrecta(pareja) ? "correcta" : "incorrecta";
+    if (resultadoVisible) return pareja && esParejaCorrecta(pareja) ? "correcta" : "incorrecta";
     const elegido = seleccion?.lado === elemento.lado && seleccion.indice === elemento.indice;
     return elegido ? "seleccionada" : "normal";
   }
@@ -134,12 +145,12 @@ export default function Emparejar({
         marca={pareja?.numero}
         atenuada={arrastre.item === clave}
         resaltada={arrastre.destino === clave}
-        deshabilitada={comprobada}
+        deshabilitada={quieta}
         etiqueta={etiquetaDe(elemento)}
         alPulsar={() => pulsar(elemento)}
         data-elemento={clave}
         data-sin-pareja={pareja ? undefined : lado}
-        {...(comprobada ? {} : { ...arrastre.propsOrigen(clave), ...arrastre.propsDestino(clave) })}
+        {...(quieta ? {} : { ...arrastre.propsOrigen(clave), ...arrastre.propsDestino(clave) })}
       />
     );
   }
@@ -156,23 +167,22 @@ export default function Emparejar({
       <p className="oculto" aria-live="polite">
         {anuncio}
       </p>
-      {comprobada ? (
-        <BarraRespuesta
-          estado={acerto ? "correcto" : "incorrecto"}
-          titulo={acerto ? "¡Correcto!" : "Respuesta correcta:"}
-          {...(acerto ? {} : detalleParejas(actividad, formadas))}
-          textoBoton="Continuar"
-          alPulsar={() => alTerminar(acerto ? "acierto" : "fallo")}
-        />
-      ) : (
-        <BarraRespuesta
-          estado="neutro"
-          textoBoton="Comprobar"
-          deshabilitado={!completa}
-          enfocar={enfocarComprobar}
-          alPulsar={() => setComprobada(true)}
-        />
-      )}
+      <BarraPregunta
+        estado={pregunta}
+        enVivo={enVivo}
+        acierto={acerto}
+        alFallar={detalleParejas(actividad, pregunta.comprobada ? formadas : [])}
+        lista={completa}
+        enfocar={enfocarComprobar}
+        alComprobar={() => {
+          if (!completa) return;
+          pregunta.comprobar({
+            tipo: "emparejar",
+            parejas: formadas.map(({ izquierda, derecha }) => ({ izquierda, derecha })),
+          });
+        }}
+        alContinuar={(bien) => alTerminar(bien ? "acierto" : "fallo")}
+      />
     </div>
   );
 }

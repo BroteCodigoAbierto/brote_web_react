@@ -1,5 +1,4 @@
 import { useState } from "react";
-import BarraRespuesta from "../../componentes/BarraRespuesta/BarraRespuesta.tsx";
 import ElementoRespuesta from "../../componentes/ElementoRespuesta/ElementoRespuesta.tsx";
 import LugarElemento from "../../componentes/LugarElemento/LugarElemento.tsx";
 import ZonaElementos from "../../componentes/ZonaElementos/ZonaElementos.tsx";
@@ -19,21 +18,27 @@ import {
 } from "../../utilidades/relacionar.ts";
 import { nombreDeContenido } from "../../utilidades/actividades.ts";
 import { esImagen } from "../../utilidades/imagenes.ts";
+import BarraPregunta from "../BarraPregunta.tsx";
 import comun from "../comun.module.css";
+import { useEstadoPregunta } from "../enVivo.ts";
 import type { PropsActividad } from "../tipos.ts";
 import estilos from "./Ordenar.module.css";
 
 // Ordenar (spec F11): se llenan los lugares numerados, pulsando cada elemento o arrastrándolo a
-// un lugar en concreto. Se acierta solo si todos quedan en su lugar.
+// un lugar en concreto. Se acierta solo si todos quedan en su lugar. Desde F17, también en vivo.
 export default function Ordenar({
   actividad,
   alInteractuar,
   alTerminar,
+  enVivo,
 }: PropsActividad<"ordenar">) {
   const { elementos } = actividad;
   const [orden] = useState(() => mezclarSinResolver(elementos.length));
-  const [lugares, setLugares] = useState<Lugares>(() => lugaresVacios(elementos.length));
-  const [comprobada, setComprobada] = useState(false);
+  const [lugares, setLugares] = useState<Lugares>(
+    () => enVivo?.respuestaInicial?.orden ?? lugaresVacios(elementos.length),
+  );
+  const pregunta = useEstadoPregunta(enVivo);
+  const { quieta, resultadoVisible } = pregunta;
   const [anuncio, setAnuncio] = useState("");
   const inicio = useEnfocarAlMontar<HTMLHeadingElement>();
   const { raiz, pedirFoco, enfocarComprobar } = useFocoElementos();
@@ -52,6 +57,7 @@ export default function Ordenar({
   }
 
   function cambiar(nuevos: Lugares, elemento: number) {
+    if (quieta) return;
     const lugar = nuevos.indexOf(elemento);
     const texto = textoDe(elemento);
     setLugares(nuevos);
@@ -77,7 +83,7 @@ export default function Ordenar({
     const partes = [
       texto,
       lugar !== null && `lugar ${lugar + 1}`,
-      comprobada && (correcto ? "correcto" : "incorrecto"),
+      resultadoVisible && (correcto ? "correcto" : "incorrecto"),
     ];
     return (
       <ElementoRespuesta
@@ -85,14 +91,14 @@ export default function Ordenar({
         {...(esImagen(contenido)
           ? { imagen: contenido, forma: "mosaico" as const }
           : { texto: contenido })}
-        estado={comprobada ? (correcto ? "correcta" : "incorrecta") : "normal"}
+        estado={resultadoVisible ? (correcto ? "correcta" : "incorrecta") : "normal"}
         atenuada={arrastre.item === elemento}
-        deshabilitada={comprobada}
+        deshabilitada={quieta}
         etiqueta={partes.filter(Boolean).join(", ")}
         alPulsar={() => pulsar(elemento)}
         data-elemento={elemento}
         data-sin-colocar={lugar === null ? "" : undefined}
-        {...(comprobada ? {} : arrastre.propsOrigen(elemento))}
+        {...(quieta ? {} : arrastre.propsOrigen(elemento))}
       />
     );
   }
@@ -108,10 +114,10 @@ export default function Ordenar({
             key={lugar}
             numero={lugar + 1}
             mosaico={conImagenes}
-            estado={comprobada ? (elemento === lugar ? "correcto" : "incorrecto") : "normal"}
+            estado={resultadoVisible ? (elemento === lugar ? "correcto" : "incorrecto") : "normal"}
             resaltado={arrastre.destino === lugar}
             etiqueta={`Lugar ${lugar + 1}, vacío`}
-            {...(comprobada ? {} : arrastre.propsDestino(lugar))}
+            {...(quieta ? {} : arrastre.propsDestino(lugar))}
           >
             {elemento === null ? undefined : dibujar(elemento, lugar)}
           </LugarElemento>
@@ -120,7 +126,7 @@ export default function Ordenar({
       <ZonaElementos
         etiqueta="Elementos sin colocar"
         resaltada={arrastre.destino === SIN_COLOCAR}
-        {...(comprobada ? {} : arrastre.propsDestino(SIN_COLOCAR))}
+        {...(quieta ? {} : arrastre.propsDestino(SIN_COLOCAR))}
       >
         {conImagenes ? (
           <div className={estilos.mosaicos}>
@@ -133,23 +139,19 @@ export default function Ordenar({
       <p className="oculto" aria-live="polite">
         {anuncio}
       </p>
-      {comprobada ? (
-        <BarraRespuesta
-          estado={acerto ? "correcto" : "incorrecto"}
-          titulo={acerto ? "¡Correcto!" : "Respuesta correcta:"}
-          {...(acerto ? {} : detalleOrdenar(actividad))}
-          textoBoton="Continuar"
-          alPulsar={() => alTerminar(acerto ? "acierto" : "fallo")}
-        />
-      ) : (
-        <BarraRespuesta
-          estado="neutro"
-          textoBoton="Comprobar"
-          deshabilitado={!completa}
-          enfocar={enfocarComprobar}
-          alPulsar={() => setComprobada(true)}
-        />
-      )}
+      <BarraPregunta
+        estado={pregunta}
+        enVivo={enVivo}
+        acierto={acerto}
+        alFallar={detalleOrdenar(actividad)}
+        lista={completa}
+        enfocar={enfocarComprobar}
+        alComprobar={() => {
+          if (!completa) return;
+          pregunta.comprobar({ tipo: "ordenar", orden: lugares.map((e) => e ?? 0) });
+        }}
+        alContinuar={(bien) => alTerminar(bien ? "acierto" : "fallo")}
+      />
     </div>
   );
 }
