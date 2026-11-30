@@ -111,6 +111,13 @@
   --espaciado-cuerpo: -0.006rem;
   --espaciado-boton: -0.006rem;
   --espaciado-seccion: 0.0875rem;
+  /* F17: el proyector se lee a varios metros (docs/diseno.md, sección 2) */
+  --texto-proyector1: 800 4rem/4.5rem var(--fuente);
+  --texto-proyector2: 700 2.5rem/3rem var(--fuente);
+  --texto-proyector-cuerpo: 500 1.75rem/2.25rem var(--fuente);
+  --espaciado-proyector1: -0.125rem;
+  --espaciado-proyector2: -0.0625rem;
+  --espaciado-proyector-cuerpo: -0.019rem;
 
   --duracion-rapida: 140ms;
   --duracion-media: 220ms;

@@ -41,7 +41,9 @@ export default function ImagenCurso({
   className = "",
   alFallar: avisarFallo,
 }: PropsImagenCurso) {
-  const { intento } = useImagenes();
+  const { intento, base } = useImagenes();
+  // F17: en una sala, por la ruta de la sala
+  const url = base ? `${base}/${encodeURIComponent(imagen.id)}` : urlImagen(imagen.id);
   // `vuelta`: cuántas veces se volvió a pedir; la primera usa la dirección de la precarga
   const [estado, setEstado] = useState<{ fase: Fase; intento: number; vuelta: number }>({
     fase: "cargando",
@@ -84,7 +86,7 @@ export default function ImagenCurso({
         <Gif
           key={estado.vuelta}
           imagen={imagen}
-          url={urlImagen(imagen.id) + reintento}
+          url={url + reintento}
           quieta={quieta}
           pausada={pausada}
           alCargar={alCargar}
@@ -93,7 +95,7 @@ export default function ImagenCurso({
       ) : (
         <img
           key={estado.vuelta}
-          src={urlImagen(imagen.id) + reintento}
+          src={url + reintento}
           alt=""
           decoding="async"
           onLoad={alCargar}
