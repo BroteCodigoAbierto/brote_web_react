@@ -1,0 +1,173 @@
+/* pantalla completa, sin el encabezado de la marca, como la lección */
+.sala {
+  display: flex;
+  flex-direction: column;
+  min-height: 100vh;
+}
+
+.estado {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: var(--espacio-3);
+  min-height: 100vh;
+  padding: var(--espacio-5);
+}
+
+.entrando {
+  color: var(--color-texto-suave);
+  font: var(--texto-cuerpo-chico);
+}
+
+.encabezado {
+  position: sticky;
+  top: 0;
+  z-index: 10;
+  display: flex;
+  align-items: center;
+  gap: var(--espacio-5);
+  width: 100%;
+  max-width: var(--ancho-leccion);
+  margin: 0 auto;
+  padding: var(--espacio-5);
+}
+
+.salir {
+  display: grid;
+  place-items: center;
+  width: var(--area-tactil);
+  height: var(--area-tactil);
+  flex-shrink: 0;
+  padding: 0;
+  border: 1px solid transparent;
+  border-radius: var(--radio-pildora);
+  background: var(--color-primario-suave);
+  color: var(--color-primario);
+  cursor: pointer;
+}
+
+.salir:hover {
+  border-color: var(--color-borde-fuerte);
+}
+
+.salir svg {
+  width: 1.25rem;
+  height: 1.25rem;
+}
+
+.cabecera {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: var(--espacio-2);
+  min-width: 0;
+}
+
+/* la BarraProgreso crece a lo ancho, en una fila */
+.progreso {
+  display: flex;
+}
+
+.tituloSala {
+  overflow: hidden;
+  color: var(--color-texto-suave);
+  font: var(--texto-nota);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* abajo queda lugar para la barra de respuesta, que es fija */
+.contenido {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: var(--espacio-5);
+  width: 100%;
+  max-width: var(--ancho-leccion);
+  margin: 0 auto;
+  padding: var(--espacio-3) var(--espacio-5) 20rem;
+}
+
+.reloj {
+  display: flex;
+  justify-content: center;
+}
+
+.espera {
+  display: flex;
+  flex-direction: column;
+  gap: var(--espacio-3);
+  padding: var(--espacio-7);
+  text-align: center;
+}
+
+.tituloEspera {
+  margin: 0;
+  font: var(--texto-titulo1);
+  letter-spacing: var(--espaciado-titulo1);
+  overflow-wrap: anywhere;
+}
+
+.nota {
+  color: var(--color-texto-suave);
+  font: var(--texto-cuerpo-chico);
+}
+
+.final {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--espacio-6);
+  text-align: center;
+}
+
+.aciertos {
+  font: var(--texto-titulo3);
+}
+
+.detalle {
+  display: flex;
+  flex-direction: column;
+  gap: var(--espacio-3);
+  width: 100%;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  text-align: left;
+}
+
+.filaDetalle {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--espacio-4);
+  padding: var(--espacio-4) var(--espacio-5);
+  border-radius: var(--radio-medio);
+  background: var(--color-vidrio-suave);
+}
+
+.iconoDetalle {
+  width: 1.375rem;
+  height: 1.375rem;
+  flex-shrink: 0;
+}
+
+.bien .iconoDetalle {
+  color: var(--color-brote-fuerte);
+}
+
+.mal .iconoDetalle {
+  color: var(--color-error);
+}
+
+.textoDetalle {
+  display: flex;
+  flex-direction: column;
+  gap: var(--espacio-1);
+  min-width: 0;
+}
+
+.consignaDetalle {
+  font: var(--texto-cuerpo);
+  overflow-wrap: anywhere;
+}

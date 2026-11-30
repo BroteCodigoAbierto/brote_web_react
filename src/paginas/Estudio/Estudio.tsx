@@ -10,6 +10,7 @@ import {
   Flag,
   GraduationCap,
   Plus,
+  Radio,
   SquarePen,
   Upload,
   Users,
@@ -50,10 +51,12 @@ import {
   type ModoAccesoOrganizacion,
   type ReporteActividad,
 } from "../../tipos/contrato.ts";
+import { descargarCsv } from "../../utilidades/csv.ts";
 import { leerAvisoModeracion } from "../../utilidades/moderacion.ts";
 import estilos from "./Estudio.module.css";
+import SeccionEnVivo from "./SeccionEnVivo.tsx";
 
-type Pestana = "cursos" | "aulas" | "reportes" | "organizaciones" | "revision";
+type Pestana = "cursos" | "aulas" | "vivo" | "reportes" | "organizaciones" | "revision";
 
 const NOMBRE_ROL: Record<string, string> = {
   dueno: "Dueño",
@@ -78,12 +81,6 @@ function generarSlug(nombre: string): string {
     .slice(0, LIMITES_ORGANIZACION.slugMax);
 }
 
-function escaparCsv(valor: string | number): string {
-  const texto = String(valor);
-  if (/[",\n]/.test(texto)) return `"${texto.replace(/"/g, '""')}"`;
-  return texto;
-}
-
 function descargarCsvAvance(grupo: GrupoResumen, alumnos: AvanceAlumnoGrupo[]) {
   const encabezados = [
     "Nombre",
@@ -99,34 +96,29 @@ function descargarCsvAvance(grupo: GrupoResumen, alumnos: AvanceAlumnoGrupo[]) {
     const porcentaje =
       a.totalLecciones > 0 ? Math.round((a.leccionesCompletadas / a.totalLecciones) * 100) : 0;
     return [
-      escaparCsv(a.nombre),
-      escaparCsv(a.correo),
+      a.nombre,
+      a.correo,
       a.leccionesCompletadas,
       a.totalLecciones,
       porcentaje,
       a.aciertosTotales,
       a.preguntasTotales,
-      escaparCsv(a.ultimoAvanceEn ?? ""),
-    ].join(",");
+      a.ultimoAvanceEn ?? "",
+    ];
   });
-  const contenido = `\uFEFF${[encabezados.join(","), ...filas].join("\n")}`;
-  const blob = new Blob([contenido], { type: "text/csv;charset=utf-8;" });
-  const url = URL.createObjectURL(blob);
-  const enlace = document.createElement("a");
-  enlace.href = url;
-  enlace.download = `avance-${generarSlug(grupo.nombre) || grupo.codigo}.csv`;
-  enlace.click();
-  URL.revokeObjectURL(url);
+  descargarCsv(`avance-${generarSlug(grupo.nombre) || grupo.codigo}.csv`, encabezados, filas);
 }
 
 // Estudio del creador, docente y moderador (decisión 0020).
 export default function Estudio() {
   const [parametros, setParametros] = useSearchParams();
-  const { puedeModerar } = useEspacio();
+  const { puedeModerar, configuracion } = useEspacio();
+  const conVivo = configuracion.aulaEnVivo;
 
   const cruda = parametros.get("pestana");
   const pestana: Pestana =
     cruda === "aulas" ||
+    (cruda === "vivo" && conVivo) ||
     cruda === "reportes" ||
     cruda === "organizaciones" ||
     (cruda === "revision" && puedeModerar)
@@ -166,6 +158,17 @@ export default function Estudio() {
           <GraduationCap className={estilos.iconoPestana} aria-hidden="true" />
           Aulas
         </button>
+        {conVivo && (
+          <button
+            type="button"
+            className={`${estilos.pestana} ${pestana === "vivo" ? estilos.pestanaActiva : ""}`}
+            aria-current={pestana === "vivo" ? "page" : undefined}
+            onClick={() => irAPestana("vivo")}
+          >
+            <Radio className={estilos.iconoPestana} aria-hidden="true" />
+            En vivo
+          </button>
+        )}
         <button
           type="button"
           className={`${estilos.pestana} ${pestana === "reportes" ? estilos.pestanaActiva : ""}`}
@@ -199,6 +202,7 @@ export default function Estudio() {
 
       {pestana === "cursos" && <SeccionCursos />}
       {pestana === "aulas" && <SeccionAulas />}
+      {pestana === "vivo" && conVivo && <SeccionEnVivo />}
       {pestana === "reportes" && <SeccionReportes />}
       {pestana === "organizaciones" && <SeccionOrganizaciones />}
       {pestana === "revision" && puedeModerar && <SeccionRevision />}
@@ -301,7 +305,8 @@ function SeccionCursos() {
 // ---------------------------------------------------------------------------
 
 function SeccionAulas() {
-  const { organizacionesDocente } = useEspacio();
+  const navegar = useNavigate();
+  const { organizacionesDocente, configuracion } = useEspacio();
   const { datos: datosGrupos, cargando, error, recargar } = usePeticion(traerMisGrupos);
   const { datos: datosCursos } = usePeticion(traerCursosDelAutor);
 
@@ -492,6 +497,16 @@ function SeccionAulas() {
                         ? "Código copiado"
                         : `Código: ${grupo.codigo}`}
                     </Boton>
+                    {configuracion.aulaEnVivo && (
+                      <Boton
+                        variante="secundario"
+                        tamano="chico"
+                        icono={Radio}
+                        alPulsar={() => navegar(`/estudio/vivo/nueva?aula=${grupo.id}`)}
+                      >
+                        Clase en vivo
+                      </Boton>
+                    )}
                     <Boton
                       variante={abierto ? "primario" : "secundario"}
                       tamano="chico"

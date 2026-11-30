@@ -1,0 +1,212 @@
+/* fondo liso, sin el ambiental: el proyector no usa vidrio (docs/diseno.md, sección 5) */
+.proyector {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: var(--espacio-6);
+  min-height: 100vh;
+  padding: var(--espacio-7) var(--espacio-8);
+  background: var(--color-fondo);
+  color: var(--color-texto);
+}
+
+.estado {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  min-height: 100vh;
+  padding: var(--espacio-5);
+  background: var(--color-fondo);
+}
+
+.encabezado {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--espacio-5);
+}
+
+.marca {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--espacio-6);
+  min-width: 0;
+}
+
+.tituloSala {
+  font: var(--texto-proyector-cuerpo);
+  letter-spacing: var(--espaciado-proyector-cuerpo);
+  font-weight: 700;
+  overflow-wrap: anywhere;
+}
+
+.entrada {
+  display: flex;
+  align-items: center;
+  gap: var(--espacio-5);
+}
+
+/* siempre a la vista, para quien llega tarde */
+.enlace {
+  font: var(--texto-proyector-cuerpo);
+  letter-spacing: var(--espaciado-proyector-cuerpo);
+  font-variant-numeric: tabular-nums;
+}
+
+.aviso {
+  align-self: center;
+}
+
+.centro {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  justify-content: center;
+  min-height: 0;
+}
+
+.espera {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--espacio-7);
+  text-align: center;
+}
+
+.lema {
+  font: var(--texto-proyector2);
+  letter-spacing: var(--espaciado-proyector2);
+}
+
+.cuantos {
+  display: flex;
+  align-items: center;
+  gap: var(--espacio-4);
+  font: var(--texto-proyector-cuerpo);
+  letter-spacing: var(--espaciado-proyector-cuerpo);
+}
+
+.iconoCuantos {
+  width: 2rem;
+  height: 2rem;
+}
+
+.nombres {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: var(--espacio-4);
+  max-width: 80rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+/* como una Insignia grande; aparece al entrar */
+.nombre {
+  padding: var(--espacio-3) var(--espacio-6);
+  border: 1px solid var(--color-borde);
+  border-radius: var(--radio-pildora);
+  background: var(--color-vidrio-opaco);
+  font: var(--texto-proyector-cuerpo);
+  letter-spacing: var(--espaciado-proyector-cuerpo);
+  overflow-wrap: anywhere;
+  animation: entrar var(--duracion-media) var(--curva) both;
+}
+
+@keyframes entrar {
+  from {
+    opacity: 0;
+    transform: scale(0.9);
+  }
+}
+
+.progreso {
+  width: min(48rem, 100%);
+}
+
+/* la barra gruesa del ritmo propio */
+.progreso > * {
+  height: 1.5rem;
+}
+
+.gracias {
+  font: var(--texto-proyector1);
+  letter-spacing: var(--espaciado-proyector1);
+  text-align: center;
+}
+
+.posiciones {
+  display: flex;
+  flex-direction: column;
+  gap: var(--espacio-6);
+  width: min(64rem, 100%);
+  margin: 0 auto;
+}
+
+.pregunta {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: start;
+  gap: var(--espacio-8);
+}
+
+.consigna {
+  display: flex;
+  flex-direction: column;
+  gap: var(--espacio-7);
+  min-width: 0;
+}
+
+.lado {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: var(--espacio-6);
+}
+
+.contestaron {
+  font: var(--texto-proyector-cuerpo);
+  letter-spacing: var(--espaciado-proyector-cuerpo);
+  text-align: center;
+}
+
+/* la pausa, encima de todo */
+.pausa {
+  position: absolute;
+  inset: 0;
+  z-index: 20;
+  display: grid;
+  place-items: center;
+  background: color-mix(in srgb, var(--color-fondo) 70%, transparent);
+}
+
+.cartelPausa {
+  display: flex;
+  align-items: center;
+  gap: var(--espacio-5);
+  padding: var(--espacio-7) var(--espacio-9);
+  border-radius: var(--radio-enorme);
+  font: var(--texto-proyector2);
+  letter-spacing: var(--espaciado-proyector2);
+}
+
+.iconoPausa {
+  width: 3rem;
+  height: 3rem;
+  color: var(--color-acento);
+}
+
+@media (max-width: 64rem) {
+  .pregunta {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .nombre {
+    animation: none;
+  }
+}
